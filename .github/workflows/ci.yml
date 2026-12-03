@@ -1,0 +1,52 @@
+name: Sentinel CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_BUILD_JOBS: "2"
+
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: sudo apt-get install -y libpcap-dev
+      - run: cargo fmt --all -- --check
+      - run: cargo fmt --manifest-path fuzz/Cargo.toml -- --check
+      - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+      - run: cargo test --locked --workspace
+      - run: cargo test --locked --workspace --all-features
+      - run: cargo run --locked -p sentinel-engine --example evaluate
+      - run: cargo bench --locked -p sentinel-engine --bench analysis -- --quick
+      - run: node --check crates/sentinel/assets/app.js
+
+  fuzz:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@nightly
+      - run: cargo install cargo-fuzz --version 0.13.2 --locked
+      - run: cargo run --locked -p sentinel-engine --example fuzz_seed -- fuzz/corpus
+      - run: cargo fuzz run packet -- -seed=20261128 -runs=20000 -max_len=4096
+      - run: cargo fuzz run capture -- -seed=20261128 -runs=20000 -max_len=8192
+
+  docker:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker build --tag sentinel-ci .
+      - run: docker run --rm sentinel-ci --version
+      - run: |
+          docker run --rm --detach --name sentinel-ci --publish 127.0.0.1:8080:8080 sentinel-ci
+          curl --fail --show-error --silent --retry 10 --retry-connrefused http://127.0.0.1:8080/api/health
+          docker stop sentinel-ci

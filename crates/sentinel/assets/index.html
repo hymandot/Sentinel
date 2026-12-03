@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Sentinel | Network Monitoring</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Sentinel home"><span class="brand-mark" aria-hidden="true"></span>Sentinel</a>
+    <div class="connection"><span class="connection-dot" id="connection-dot"></span><span id="connection" role="status">Connecting</span></div>
+  </header>
+  <main>
+    <div class="masthead">
+      <div><h1>Network monitoring</h1><p id="run-caption">Capture activity and detection evidence</p></div>
+      <label class="run-label" for="run-select">Capture run<select id="run-select"><option value="">Latest run</option></select></label>
+    </div>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <section class="metrics" aria-label="Capture metrics">
+      <article><h2>Packets analyzed</h2><strong id="packets">—</strong><span id="frames">Frames read</span></article>
+      <article><h2>Traffic analyzed</h2><strong id="bytes">—</strong><span id="dns">DNS messages</span></article>
+      <article><h2>Active flows</h2><strong id="flows">—</strong><span id="completed">Completed flows</span></article>
+      <article class="alert-metric"><h2>Alerts generated</h2><strong id="alert-count">—</strong><span id="ignored">Malformed or skipped frames</span></article>
+    </section>
+    <div class="activity">
+      <section class="panel traffic" aria-labelledby="activity-heading">
+        <header class="panel-header"><div><h2 id="activity-heading">Traffic rate</h2><p>Packets analyzed per second</p></div><strong id="rate">—</strong></header>
+        <div class="plot"><canvas id="traffic-chart" role="img" aria-label="Packet rate chart"></canvas><p id="chart-empty">Rate samples appear during an active run.</p></div>
+      </section>
+      <section class="panel protocols" aria-labelledby="protocol-heading">
+        <header class="panel-header"><div><h2 id="protocol-heading">Protocol mix</h2><p>Share of analyzed packets</p></div></header>
+        <div class="protocol-rows">
+          <div><div class="protocol-label"><span>TCP</span><strong id="tcp-value">—</strong></div><progress id="tcp-bar" max="100" value="0" aria-label="TCP packet share"></progress></div>
+          <div><div class="protocol-label"><span>UDP</span><strong id="udp-value">—</strong></div><progress id="udp-bar" max="100" value="0" aria-label="UDP packet share"></progress></div>
+          <div><div class="protocol-label"><span>ICMP / ICMPv6</span><strong id="icmp-value">—</strong></div><progress id="icmp-bar" max="100" value="0" aria-label="ICMP packet share"></progress></div>
+        </div>
+      </section>
+    </div>
+    <section class="panel evidence" aria-label="Detection evidence">
+      <header class="evidence-header">
+        <div class="tabs" aria-label="Evidence view">
+          <button type="button" id="alerts-tab" aria-pressed="true">Alerts</button>
+          <button type="button" id="incidents-tab" aria-pressed="false">Incidents</button>
+        </div>
+        <div class="filters">
+          <button type="button" id="incident-filter" class="filter-chip" hidden></button>
+          <label class="sr-only" for="severity">Severity filter</label>
+          <select id="severity"><option value="">All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
+          <a class="button" id="download-json" href="/api/export/json">JSON</a>
+          <a class="button" id="download-csv" href="/api/export/csv">CSV</a>
+        </div>
+      </header>
+      <div class="table-scroll" role="region" aria-label="Evidence table" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Observed</th><th scope="col">Severity</th><th scope="col" id="signal-column">Detection</th><th scope="col">Source</th><th scope="col" class="number">Score</th><th scope="col"><span class="sr-only">Details</span></th></tr></thead>
+          <tbody id="records"></tbody>
+        </table>
+        <p id="table-empty" class="table-empty">Loading capture evidence…</p>
+      </div>
+      <footer class="evidence-footer"><span id="page-label"></span><button type="button" id="newest" disabled>Newest</button><button type="button" id="older" disabled>Older</button></footer>
+    </section>
+  </main>
+  <dialog id="details" aria-labelledby="detail-title">
+    <div class="detail-header"><h2 id="detail-title"></h2><button type="button" id="close-detail" aria-label="Close details">Close</button></div>
+    <dl id="detail-fields"></dl>
+    <button type="button" id="related-alerts" hidden>View related alerts</button>
+  </dialog>
+</body>
+</html>

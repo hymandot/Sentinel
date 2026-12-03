@@ -1,0 +1,30 @@
+[package]
+name = "sentinel"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []
+live = ["dep:pcap"]
+
+[dependencies]
+anyhow.workspace = true
+async-stream = "0.3"
+axum.workspace = true
+clap.workspace = true
+ipnet.workspace = true
+pcap = { version = "2.2", optional = true }
+serde.workspace = true
+serde_json.workspace = true
+sentinel-engine = { path = "../engine" }
+sentinel-storage = { path = "../storage" }
+tokio.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
+tower = { version = "0.5", features = ["util"] }

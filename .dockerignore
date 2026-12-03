@@ -1,0 +1,12 @@
+.git
+.github
+.agents
+.aws
+.codex
+target
+fuzz
+docs
+data
+*.pcap
+*.pcapng
+*.sqlite3*
