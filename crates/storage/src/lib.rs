@@ -299,7 +299,7 @@ fn read_run(row: SqliteRow) -> Result<Run> {
     })
 }
 
-fn append_filters(query: &mut QueryBuilder<'_, Sqlite>, filter: Filter) {
+fn append_filters(query: &mut QueryBuilder<Sqlite>, filter: Filter) {
     if let Some(id) = filter.run_id {
         query.push(" AND run_id = ").push_bind(id);
     }
@@ -312,7 +312,7 @@ fn append_filters(query: &mut QueryBuilder<'_, Sqlite>, filter: Filter) {
     append_before(query, filter);
 }
 
-fn append_before(query: &mut QueryBuilder<'_, Sqlite>, filter: Filter) {
+fn append_before(query: &mut QueryBuilder<Sqlite>, filter: Filter) {
     if let Some(id) = filter.before {
         query.push(" AND id < ").push_bind(id);
     }
