@@ -2,6 +2,8 @@
 
 Sentinel is a passive network intrusion detection system written in stable Rust. It streams PCAP and PCAPNG captures, tracks bidirectional flows, scores rule matches and anomalous flows, and groups related alerts into incidents. The same SQLite database serves the command-line exports, read-only REST API, and interactive dashboard.
 
+Maintained by [HymanCodes](https://github.com/hymandot).
+
 ## Quick start
 
 Install stable Rust and a C toolchain for bundled SQLite. The default build works with offline captures and requires no packet-capture privileges or libpcap.

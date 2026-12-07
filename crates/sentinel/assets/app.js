@@ -14,6 +14,7 @@ const signals = {
 const statuses = { running: "Running", completed: "Completed", failed: "Failed", interrupted: "Interrupted" };
 const state = { mode: "alerts", before: null, next: null, incident: null, selected: null, activeRun: null, running: false, samples: [], previous: null, refresh: 0, runOptions: "" };
 const chart = element("traffic-chart");
+let detailOpener;
 
 const localTime = (milliseconds) => new Date(milliseconds).toLocaleString();
 const observedTime = (nanoseconds) => nanoseconds > 0 ? localTime(nanoseconds / 1e6) : "Unspecified";
@@ -182,6 +183,7 @@ function renderRows(items) {
   element("incident-filter").hidden = !state.incident;
   if (state.incident) element("incident-filter").textContent = `Incident #${state.incident} ×`;
   const body = element("records");
+  const focusedId = body.contains(document.activeElement) ? document.activeElement.id : "";
   const rows = items.map((record) => {
     const row = document.createElement("tr");
     const badge = document.createElement("span");
@@ -191,9 +193,13 @@ function renderRows(items) {
     severityCell.append(badge);
     const show = document.createElement("button");
     show.type = "button";
+    show.id = `detail-${incidentView ? "incident" : "alert"}-${record.id}`;
     show.textContent = "Details";
     show.setAttribute("aria-label", `View ${incidentView ? "incident" : "alert"} ${record.id}`);
-    show.addEventListener("click", () => showDetails(record, incidentView));
+    show.addEventListener("click", () => {
+      detailOpener = show.id;
+      showDetails(record, incidentView);
+    });
     const actions = document.createElement("td");
     actions.append(show);
     row.append(
@@ -207,6 +213,7 @@ function renderRows(items) {
     return row;
   });
   body.replaceChildren(...rows);
+  if (focusedId) (element(focusedId) || element("evidence-table")).focus({ preventScroll: true });
   element("table-empty").hidden = rows.length > 0;
   element("table-empty").textContent = state.activeRun ? "No records match this view." : "Analyze a capture to see detection evidence.";
   element("page-label").textContent = rows.length ? `${rows.length} ${incidentView ? "incidents" : "alerts"}` : "";
@@ -310,6 +317,10 @@ for (const mode of ["alerts", "incidents"]) {
   });
 }
 element("close-detail").addEventListener("click", () => element("details").close());
+element("details").addEventListener("close", () => {
+  (element(detailOpener) || element("evidence-table")).focus({ preventScroll: true });
+  detailOpener = undefined;
+});
 
 function connection(online) {
   element("connection-dot").classList.toggle("online", online);
