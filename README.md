@@ -1,27 +1,23 @@
 # Sentinel
 
-Sentinel is a passive network intrusion detection system written in stable Rust. It streams PCAP and PCAPNG captures, tracks bidirectional flows, scores rule matches and anomalous flows, and groups related alerts into incidents. The same SQLite database serves the command-line exports, read-only REST API, and interactive dashboard.
+[![Sentinel CI](https://github.com/hymandot/Sentinel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hymandot/Sentinel/actions/workflows/ci.yml)
 
-## Quick start
+Sentinel is a passive intrusion detection system written in Rust. It reads PCAP and PCAPNG captures as a stream, tracks traffic in both directions, and groups related alerts into incidents. A local dashboard and read-only API show the evidence recorded in SQLite.
 
-Install stable Rust and a C toolchain for bundled SQLite. The default build works with offline captures and requires no packet-capture privileges or libpcap.
+## Analyze a sample capture
+
+Install stable Rust and a C toolchain for bundled SQLite. The offline build needs no capture privileges or libpcap. Generate a fixture that uses documentation addresses and run the rule engine on it.
 
 ```sh
 cargo build --locked --release -p sentinel
-target/release/sentinel --db sentinel.sqlite3 analyze capture.pcapng --authorized --scope 192.0.2.0/24
+cargo run --locked -p sentinel-engine --example fixture -- /tmp/sentinel-demo.pcap
+target/release/sentinel --db sentinel.sqlite3 analyze /tmp/sentinel-demo.pcap --authorized --rules-only
 target/release/sentinel --db sentinel.sqlite3 serve
 ```
 
-Open [the local dashboard](http://127.0.0.1:8080). Start `serve` before analyzing a capture to watch counters and evidence update as the analysis writes to the database. You can select a run, filter alerts or incidents by severity, inspect individual records, drill into related alerts, and download alert evidence.
+Open [localhost:8080](http://127.0.0.1:8080), select the run, and inspect matched rules and the related evidence. Start `serve` first in a separate terminal to watch the counters update during analysis.
 
-Use `--authorized` only for traffic you have permission to analyze. Repeat `--scope` to supply multiple authorized CIDRs. If you omit scope from offline analysis, your attestation covers the entire input file. A packet is in scope when either endpoint matches. The other endpoint can appear in evidence for an in-scope conversation.
-
-To try Sentinel with generated documentation-address traffic, create a fixture and analyze it with the rules enabled:
-
-```sh
-cargo run --locked -p sentinel-engine --example fixture -- /tmp/sentinel-demo.pcap
-target/release/sentinel --db sentinel.sqlite3 analyze /tmp/sentinel-demo.pcap --authorized --rules-only
-```
+For your own captures, pass `--authorized` only for traffic you have permission to analyze. Repeat `--scope CIDR` for each authorized network. A packet is in scope when either endpoint matches. Without a scope, your attestation covers the entire file.
 
 ## Commands
 
@@ -67,7 +63,7 @@ docker run --rm -p 127.0.0.1:8080:8080 \
 
 The image runs as UID 10001, so the mounted capture must be readable by that user. The container binds internally to all interfaces and the example publishes its port only on the host loopback interface. The application serves plain HTTP and has no built-in authentication. Keep access local or put it behind a controlled TLS and authentication proxy before sharing it.
 
-## Architecture
+## From packets to evidence
 
 [`crates/engine/`](crates/engine) decodes captures, tracks bidirectional flows, and scores evidence. [`crates/storage/`](crates/storage) persists run, alert, and incident records in SQLite. [`crates/sentinel/`](crates/sentinel) exposes the command line, REST API, and dashboard. Offline and live capture feed the same detection pipeline.
 
@@ -77,4 +73,4 @@ The image runs as UID 10001, so the mounted capture must be readable by that use
 - [REST API and live updates](docs/api.md)
 - [Verification, fuzzing, and benchmarks](docs/verification.md)
 
-Sentinel is available under the [MIT license](LICENSE).
+[MIT license](LICENSE)
