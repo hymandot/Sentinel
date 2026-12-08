@@ -29,7 +29,7 @@ target/release/sentinel --db sentinel.sqlite3 analyze /tmp/sentinel-demo.pcap --
 | --- | --- |
 | `analyze CAPTURE --authorized` | Stream a local PCAP or PCAPNG file and print a JSON run summary. |
 | `serve --bind 127.0.0.1:8080` | Serve the dashboard, read-only API, and update stream. |
-| `export --format json|csv` | Stream alert evidence to standard output. Use `--run-id` and `--min-score` to narrow the export. |
+| `export --format json` or `--format csv` | Stream alert evidence to standard output. Use `--run-id` and `--min-score` to narrow the export. |
 | `purge --older-than-days DAYS` | Remove old finalized runs and their linked incidents and alerts. |
 | `live --interface NAME --authorized --scope CIDR` | Capture traffic passively. Requires the `live` build feature and explicit authorized CIDRs. |
 
@@ -66,6 +66,10 @@ docker run --rm -p 127.0.0.1:8080:8080 \
 ```
 
 The image runs as UID 10001, so the mounted capture must be readable by that user. The container binds internally to all interfaces and the example publishes its port only on the host loopback interface. The application serves plain HTTP and has no built-in authentication. Keep access local or put it behind a controlled TLS and authentication proxy before sharing it.
+
+## Architecture
+
+[`crates/engine/`](crates/engine) decodes captures, tracks bidirectional flows, and scores evidence. [`crates/storage/`](crates/storage) persists run, alert, and incident records in SQLite. [`crates/sentinel/`](crates/sentinel) exposes the command line, REST API, and dashboard. Offline and live capture feed the same detection pipeline.
 
 ## Documentation
 
